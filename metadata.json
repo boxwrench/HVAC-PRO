@@ -1,0 +1,5 @@
+{
+  "name": "HVAC Pro Dashboard",
+  "description": "A high-fidelity industrial IoT dashboard for HVAC technicians, featuring real-time diagnostic gauges, refrigeration cycle analysis, and historical performance overlays.",
+  "requestFramePermissions": []
+}
