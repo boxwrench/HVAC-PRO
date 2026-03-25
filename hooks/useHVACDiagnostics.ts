@@ -1,6 +1,7 @@
 
 import { useState, useMemo } from 'react';
 import { HVACInputs, HVACDiagnostics, HVACAppState } from '../types';
+import { getSaturatedTemp, isValidPressure, isValidTemperature } from '../lib/refrigerantTables';
 
 const INITIAL_INPUTS: HVACInputs = {
   suctionPressure: 118.0,
@@ -12,22 +13,13 @@ const INITIAL_INPUTS: HVACInputs = {
   refrigerant: 'R410A',
 };
 
-// Simplified Pressure-Temperature conversion for diagnostics
-const getSaturatedTemp = (pressure: number, refrigerant: string, side: 'low' | 'high') => {
-  if (refrigerant === 'R410A') {
-    return side === 'low' ? (pressure * 0.3) + 5 : (pressure * 0.2) + 40;
-  }
-  // Fallback for demo
-  return (pressure * 0.25) + 10;
-};
-
 export const useHVACDiagnostics = () => {
   const [inputs, setInputs] = useState<HVACInputs>(INITIAL_INPUTS);
 
   const diagnostics = useMemo((): HVACDiagnostics => {
-    const satSuction = getSaturatedTemp(inputs.suctionPressure, inputs.refrigerant, 'low');
-    const satLiquid = getSaturatedTemp(inputs.headPressure, inputs.refrigerant, 'high');
-    
+    const satSuction = getSaturatedTemp(inputs.suctionPressure, inputs.refrigerant);
+    const satLiquid = getSaturatedTemp(inputs.headPressure, inputs.refrigerant);
+
     const superheat = inputs.suctionTemp - satSuction;
     const subcooling = satLiquid - inputs.liquidLineTemp;
     const deltaT = inputs.returnAirTemp - inputs.supplyAirTemp;
